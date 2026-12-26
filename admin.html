@@ -1,0 +1,1107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ARTHAM — Private Control Panel | AKS FINANCIAL SERVICES</title>
+  <meta name="robots" content="noindex, nofollow, noarchive" />
+  <meta name="googlebot" content="noindex, nofollow, noarchive" />
+  <link rel="icon" href="https://aksempires.github.io/Aks/aks-empire-logo.png" type="image/png" />
+  <link rel="apple-touch-icon" href="https://aksempires.github.io/Aks/aks-empire-logo.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --navy: #0B2239; --navy-dark: #071727; --gold: #D4A036; --gold-soft: #FEF7E7;
+      --teal: #3D6369; --teal-soft: #EEF4F5; --bg: #F1F5F9; --white: #FFFFFF;
+      --surface: #F8FAFC; --border: #E2E8F0; --text: #0B2239; --muted: #64748B; --danger: #DC2626;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: var(--bg); color: var(--text); font-family: 'Plus Jakarta Sans', system-ui, sans-serif; line-height: 1.5; min-height: 100vh; }
+    button, input, select, textarea { font-family: inherit; }
+    a { color: inherit; text-decoration: none; }
+
+    .login-wrap { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; background: linear-gradient(155deg, var(--navy), var(--navy-dark)); }
+    .login-card { width: min(410px, 100%); background: var(--white); border-top: 5px solid var(--gold); border-radius: 22px; padding: 28px 24px; box-shadow: 0 24px 54px rgba(0,0,0,0.42); }
+    .login-brand { display: flex; align-items: center; gap: 12px; margin-bottom: 18px; }
+    .login-logo { width: 46px; height: 46px; border-radius: 13px; background: var(--navy); color: var(--gold); font-family: 'Montserrat', sans-serif; font-weight: 800; font-size: 1.25rem; display: flex; align-items: center; justify-content: center; }
+    .login-brand h1 { font-family: 'Montserrat', sans-serif; font-size: 1.18rem; font-weight: 800; color: var(--navy); }
+    .login-brand p { font-size: 0.7rem; font-weight: 800; color: var(--teal); letter-spacing: 0.8px; text-transform: uppercase; }
+    .mode-badge { display: inline-block; font-size: 0.72rem; font-weight: 800; padding: 5px 12px; border-radius: 999px; margin-bottom: 16px; background: var(--gold-soft); color: #9A6B11; }
+    .mode-badge.cloud { background: #DCFCE7; color: #166534; }
+    .error-msg { color: var(--danger); font-size: 0.8rem; font-weight: 700; margin-top: 10px; min-height: 18px; }
+    .auth-divider { display: flex; align-items: center; gap: 10px; margin: 14px 0; font-size: 0.72rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; }
+    .auth-divider::before, .auth-divider::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+    .btn-google { width: 100%; display: inline-flex; align-items: center; justify-content: center; gap: 10px; padding: 11px 16px; border-radius: 12px; border: 1.5px solid var(--border); background: #ffffff; color: #0F172A; font-size: 0.86rem; font-weight: 800; cursor: pointer; transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease; }
+    .btn-google:hover { transform: translateY(-1px); border-color: var(--navy); box-shadow: 0 8px 20px rgba(11,34,57,0.12); }
+    .allowed-note { margin-top: 12px; font-size: 0.72rem; color: var(--muted); text-align: center; }
+
+    .admin-app { display: none; padding-bottom: 92px; }
+    .admin-app.active { display: block; }
+    .topbar { position: sticky; top: 0; z-index: 40; background: var(--navy); color: var(--white); padding: 12px 16px; border-bottom: 2px solid var(--gold); }
+    .topbar-inner { max-width: 1120px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+    .top-title { font-family: 'Montserrat', sans-serif; font-weight: 800; font-size: 0.98rem; letter-spacing: 0.4px; }
+    .top-title span { color: var(--gold); }
+    .top-status { font-size: 0.7rem; color: #CBD5E1; }
+    .top-actions { display: flex; gap: 8px; }
+
+    .tabs-bar { position: sticky; top: 60px; z-index: 30; background: var(--white); border-bottom: 1px solid var(--border); overflow-x: auto; }
+    .tabs-inner { max-width: 1120px; margin: 0 auto; display: flex; gap: 6px; padding: 10px 16px; }
+    .tab-btn { background: var(--surface); border: 1px solid var(--border); color: #475569; padding: 8px 14px; border-radius: 999px; font-size: 0.78rem; font-weight: 700; white-space: nowrap; cursor: pointer; }
+    .tab-btn.active { background: var(--navy); border-color: var(--navy); color: var(--gold); }
+
+    .workspace { max-width: 1120px; margin: 18px auto 0; padding: 0 16px; }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+    .info-banner { background: var(--teal-soft); border: 1px solid #B7D0D4; color: #1E3A40; border-radius: 14px; padding: 12px 16px; font-size: 0.82rem; font-weight: 600; margin-bottom: 16px; }
+    .card { background: var(--white); border: 1px solid var(--border); border-radius: 16px; padding: 18px; margin-bottom: 16px; }
+    .card-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1px solid var(--border); flex-wrap: wrap; }
+    .card-head h2 { font-family: 'Montserrat', sans-serif; font-size: 1.04rem; font-weight: 800; color: var(--navy); }
+    .card-head p { font-size: 0.78rem; color: var(--muted); margin-top: 2px; }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+
+    .field { display: flex; flex-direction: column; gap: 5px; margin-bottom: 10px; }
+    .field label { font-size: 0.72rem; font-weight: 700; color: #334155; }
+    .field input, .field select, .field textarea { width: 100%; background: var(--surface); border: 1.5px solid var(--border); border-radius: 10px; padding: 9px 11px; color: var(--text); font-size: 0.84rem; font-weight: 600; outline: none; }
+    .field input:focus, .field select:focus, .field textarea:focus { border-color: var(--gold); background: var(--white); }
+
+    .item-list { display: flex; flex-direction: column; gap: 12px; }
+    .item-box { background: #F8FAFC; border: 1px solid #CBD5E1; border-radius: 14px; padding: 14px; }
+    .item-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; padding-bottom: 8px; border-bottom: 1px solid var(--border); flex-wrap: wrap; }
+    .item-bar strong { font-size: 0.92rem; color: var(--navy); }
+    .item-tools { display: flex; gap: 6px; flex-wrap: wrap; }
+
+    .img-slot { background: var(--white); border: 1px solid var(--border); border-radius: 12px; padding: 10px; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+    .img-thumb { width: 62px; height: 62px; border-radius: 10px; background: var(--surface); border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; overflow: hidden; font-size: 0.68rem; color: var(--muted); flex-shrink: 0; }
+    .img-thumb img { width: 100%; height: 100%; object-fit: cover; }
+    .img-controls { flex: 1; min-width: 180px; display: flex; flex-direction: column; gap: 6px; }
+    .img-btn-row { display: flex; gap: 6px; flex-wrap: wrap; }
+
+    .btn { display: inline-flex; align-items: center; justify-content: center; padding: 8px 15px; border-radius: 999px; border: 1.5px solid transparent; font-size: 0.78rem; font-weight: 800; cursor: pointer; }
+    .btn-navy { background: var(--navy); color: var(--gold); }
+    .btn-gold { background: var(--gold); color: var(--navy); }
+    .btn-teal { background: var(--teal); color: var(--white); }
+    .btn-outline { background: var(--white); border-color: var(--navy); color: var(--navy); }
+    .btn-top { background: rgba(255,255,255,0.14); border-color: rgba(255,255,255,0.35); color: var(--white); }
+    .btn-soft { background: var(--white); border-color: var(--border); color: var(--text); }
+    .btn-danger { background: #FEF2F2; border-color: #FECACA; color: var(--danger); }
+    .btn-sm { padding: 5px 10px; font-size: 0.72rem; }
+    .btn-full { width: 100%; padding: 12px 18px; font-size: 0.88rem; border-radius: 12px; }
+
+    .size-meter { display: flex; justify-content: space-between; align-items: center; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; font-size: 0.84rem; margin-bottom: 14px; }
+    .save-dock { position: fixed; bottom: 0; left: 0; width: 100%; z-index: 45; background: var(--white); border-top: 1px solid var(--border); padding: 10px 16px; display: flex; justify-content: center; gap: 10px; box-shadow: 0 -6px 18px rgba(15,23,42,0.08); }
+    .toast { position: fixed; top: 72px; right: 16px; z-index: 90; background: #065F46; color: var(--white); padding: 11px 16px; border-radius: 12px; font-size: 0.82rem; font-weight: 700; display: none; }
+    .toast.show { display: block; }
+    .toast.err { background: #B91C1C; }
+    .toggle-row { display: inline-flex; align-items: center; gap: 6px; font-size: 0.78rem; font-weight: 700; cursor: pointer; }
+    .toggle-row input { width: 16px; height: 16px; accent-color: var(--navy); }
+
+    @media (max-width: 760px) { .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <div class="toast" id="toast"></div>
+
+  <!-- PRIVATE LOGIN SCREEN -->
+  <section class="login-wrap" id="loginView">
+    <div class="login-card">
+      <div class="login-brand">
+        <div class="login-logo">A</div>
+        <div>
+          <h1>ARTHAM Control</h1>
+          <p>Restricted Owner Access • AKS EMPIRE</p>
+        </div>
+      </div>
+      <div class="mode-badge" id="loginModeBadge">Checking Security Mode...</div>
+
+      <div id="cloudLoginBox" style="display:none;">
+        <button class="btn-google" type="button" id="btnGoogleLogin">
+          <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+            <path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"/>
+            <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96H1.29v3.09C3.26 21.3 7.31 24 12 24z"/>
+            <path fill="#FBBC05" d="M5.27 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.98-3.09z"/>
+            <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96z"/>
+          </svg>
+          <span>Sign in with Google</span>
+        </button>
+
+        <div class="auth-divider">or Admin Email</div>
+
+        <form id="cloudLoginForm">
+          <div class="field"><label for="cloudEmail">Authorized Admin Email</label><input type="email" id="cloudEmail" placeholder="empiresaks@gmail.com" required /></div>
+          <div class="field"><label for="cloudPass">Password</label><input type="password" id="cloudPass" required /></div>
+          <button class="btn btn-navy btn-full" type="submit">Sign In With Email</button>
+        </form>
+        <div class="allowed-note">Authorized Admins Only: <strong>empiresaks@gmail.com</strong> &amp; <strong>atulsingh.as4564@gmail.com</strong></div>
+      </div>
+
+      <form id="localLoginForm" style="display:none;">
+        <div class="field">
+          <label for="localPin">Owner Passcode</label>
+          <input type="password" id="localPin" inputmode="numeric" placeholder="Enter your private passcode" required />
+        </div>
+        <button class="btn btn-navy btn-full" type="submit">Unlock Panel</button>
+      </form>
+
+      <div class="error-msg" id="loginError"></div>
+    </div>
+  </section>
+
+  <!-- DASHBOARD -->
+  <div class="admin-app" id="adminApp">
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div>
+          <div class="top-title">ARTHAM <span>FINANCIAL</span> CMS</div>
+          <div class="top-status" id="modeStatusText">Private Mode</div>
+        </div>
+        <div class="top-actions">
+          <a class="btn btn-top btn-sm" href="index.html" target="_blank">Preview Website</a>
+          <button class="btn btn-top btn-sm" type="button" id="btnLogout">Logout</button>
+        </div>
+      </div>
+    </header>
+
+    <nav class="tabs-bar">
+      <div class="tabs-inner">
+        <button class="tab-btn active" type="button" data-tab="brand">Brand, Logo &amp; Menu</button>
+        <button class="tab-btn" type="button" data-tab="services">Services &amp; Rates (+/-)</button>
+        <button class="tab-btn" type="button" data-tab="calculators">Calculator Rates</button>
+        <button class="tab-btn" type="button" data-tab="partners">Partners &amp; Steps (+/-)</button>
+        <button class="tab-btn" type="button" data-tab="checklist">Checklist &amp; Claim Desk</button>
+        <button class="tab-btn" type="button" data-tab="faq">FAQs &amp; Portals (+/-)</button>
+        <button class="tab-btn" type="button" data-tab="contact">Contact, Socials &amp; AI</button>
+        <button class="tab-btn" type="button" data-tab="publish">Security &amp; Publish</button>
+      </div>
+    </nav>
+
+    <main class="workspace">
+      <div class="info-banner" id="modeInfoBanner"></div>
+
+      <!-- TAB 1: BRAND, LOGO, HERO & MENU -->
+      <section class="tab-panel active" id="tab-brand">
+        <div class="card">
+          <div class="card-head"><div><h2>Brand Logo, Tagline &amp; Hero Text (EN / Hindi)</h2><p>Custom logo upload karein, brand text, hybrid status aur English/Hindi hero copy edit karein.</p></div></div>
+          <div class="field">
+            <label>Custom Brand Logo (Khali chhodne par Official ARTHAM Shield SVG dikhega)</label>
+            <div class="img-slot">
+              <div class="img-thumb" id="prevLogoBox">SVG</div>
+              <div class="img-controls">
+                <input type="text" id="bLogo" placeholder="assets/artham-logo.png ya Upload karein" />
+                <div class="img-btn-row">
+                  <label class="btn btn-outline btn-sm">Upload Logo<input type="file" accept="image/*" hidden id="fileBrandLogo" /></label>
+                  <button class="btn btn-soft btn-sm" type="button" id="btnClearLogo">Use Default SVG</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid-4">
+            <div class="field"><label>Brand Name</label><input type="text" id="bName" /></div>
+            <div class="field"><label>Tagline Line 1</label><input type="text" id="bTag1" /></div>
+            <div class="field"><label>Tagline Line 2</label><input type="text" id="bTag2" /></div>
+            <div class="field"><label>Full Footer Tagline</label><input type="text" id="bTagFull" /></div>
+          </div>
+          <div class="grid-4">
+            <div class="field"><label>Top Bar Unit</label><input type="text" id="bUnit" /></div>
+            <div class="field"><label>Top Bar Venture</label><input type="text" id="bVenture" /></div>
+            <div class="field"><label>Hours Pill (EN)</label><input type="text" id="bHoursEn" /></div>
+            <div class="field"><label>Hours Pill (Hindi)</label><input type="text" id="bHoursHi" /></div>
+          </div>
+          <div class="grid-3">
+            <div class="field"><label>Hero Badge (EN)</label><input type="text" id="bHeroBadgeEn" /></div>
+            <div class="field"><label>Hero Title Part 1 (EN)</label><input type="text" id="bHeroEn1" /></div>
+            <div class="field"><label>Hero Gold Highlight (EN)</label><input type="text" id="bHeroEnHi" /></div>
+          </div>
+          <div class="field"><label>Hero Subtitle (EN)</label><textarea id="bHeroSubEn" rows="2"></textarea></div>
+          <div class="grid-3">
+            <div class="field"><label>Hero Badge (Hindi)</label><input type="text" id="bHeroBadgeHi" /></div>
+            <div class="field"><label>Hero Title Part 1 (Hindi)</label><input type="text" id="bHeroHi1" /></div>
+            <div class="field"><label>Hero Gold Highlight (Hindi)</label><input type="text" id="bHeroHiHi" /></div>
+          </div>
+          <div class="field"><label>Hero Subtitle (Hindi)</label><textarea id="bHeroSubHi" rows="2"></textarea></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head"><div><h2>Why Families Choose ARTHAM (3 Hero Highlights)</h2><p>Hero card ke 3 trust points edit karein.</p></div></div>
+          <div class="item-list" id="heroPointsList"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <div><h2>Top Navigation Menu Links</h2><p>Header aur mobile drawer ke links add, edit, hide ya reorder karein.</p></div>
+            <button class="btn btn-navy btn-sm" type="button" id="btnAddMenu">+ Add Menu Link</button>
+          </div>
+          <div class="item-list" id="menuList"></div>
+        </div>
+      </section>
+
+      <!-- TAB 2: SERVICES -->
+      <section class="tab-panel" id="tab-services">
+        <div class="card">
+          <div class="card-head">
+            <div><h2>Financial Services (<span id="srvCount">0</span>)</h2><p>Insurance, Loans aur Investments ki koi bhi service add, edit, rate badge badlein, photo upload karein ya delete karein.</p></div>
+            <button class="btn btn-navy btn-sm" type="button" id="btnAddSrv">+ Add New Service</button>
+          </div>
+          <div class="item-list" id="srvList"></div>
+        </div>
+      </section>
+
+      <!-- TAB 3: CALCULATOR RATES -->
+      <section class="tab-panel" id="tab-calculators">
+        <div class="card">
+          <div class="card-head"><div><h2>Loan EMI Calculator Defaults &amp; Interest Rates</h2><p>Loan amount range, default interest rate (% p.a.) aur tenure limits badlein.</p></div></div>
+          <div class="grid-4">
+            <div class="field"><label>Default Loan (₹)</label><input type="number" id="cEmiDef" /></div>
+            <div class="field"><label>Min Loan (₹)</label><input type="number" id="cEmiMin" /></div>
+            <div class="field"><label>Max Loan (₹)</label><input type="number" id="cEmiMax" /></div>
+            <div class="field"><label>Default Rate (% p.a.)</label><input type="number" step="0.25" id="cEmiRate" /></div>
+            <div class="field"><label>Min Rate (%)</label><input type="number" step="0.25" id="cEmiRateMin" /></div>
+            <div class="field"><label>Max Rate (%)</label><input type="number" step="0.25" id="cEmiRateMax" /></div>
+            <div class="field"><label>Default Tenure (Yrs)</label><input type="number" id="cEmiYrs" /></div>
+            <div class="field"><label>Max Tenure (Yrs)</label><input type="number" id="cEmiYrsMax" /></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head"><div><h2>SIP Wealth Calculator Defaults &amp; Return Rates</h2><p>Monthly SIP range, expected return % aur years set karein.</p></div></div>
+          <div class="grid-4">
+            <div class="field"><label>Default Monthly SIP (₹)</label><input type="number" id="cSipDef" /></div>
+            <div class="field"><label>Min Monthly SIP (₹)</label><input type="number" id="cSipMin" /></div>
+            <div class="field"><label>Max Monthly SIP (₹)</label><input type="number" id="cSipMax" /></div>
+            <div class="field"><label>Expected Return (%)</label><input type="number" step="0.5" id="cSipRate" /></div>
+            <div class="field"><label>Min Return (%)</label><input type="number" step="0.5" id="cSipRateMin" /></div>
+            <div class="field"><label>Max Return (%)</label><input type="number" step="0.5" id="cSipRateMax" /></div>
+            <div class="field"><label>Default Years</label><input type="number" id="cSipYrs" /></div>
+            <div class="field"><label>Max Years</label><input type="number" id="cSipYrsMax" /></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head"><div><h2>Term Insurance Cover Multipliers</h2><p>Age ke hisaab se annual income multiplier (20x, 15x, 12x, 10x) update karein.</p></div></div>
+          <div class="grid-4">
+            <div class="field"><label>Age ≤ 30 Multiplier</label><input type="number" id="cCov30" /></div>
+            <div class="field"><label>Age 31–40 Multiplier</label><input type="number" id="cCov40" /></div>
+            <div class="field"><label>Age 41–50 Multiplier</label><input type="number" id="cCov50" /></div>
+            <div class="field"><label>Age 50+ Multiplier</label><input type="number" id="cCov51" /></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 4: PARTNERS & STEPS -->
+      <section class="tab-panel" id="tab-partners">
+        <div class="card">
+          <div class="card-head"><div><h2>Associated Insurance &amp; Investment Partners</h2><p>Comma (,) se alag karke platforms add ya remove karein.</p></div></div>
+          <div class="field"><label>Insurance Network Partners</label><input type="text" id="pInsList" placeholder="LIC of India, Policybazaar, InsuranceDekho, Turtlemint" /></div>
+          <div class="field"><label>Wealth &amp; Mutual Fund Platforms</label><input type="text" id="pInvList" placeholder="NJ Wealth, Wealthy, All Leading AMCs &amp; SIPs" /></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <div><h2>3-Step Process Cards (How ARTHAM Works)</h2><p>Steps add, edit ya remove karein.</p></div>
+            <button class="btn btn-navy btn-sm" type="button" id="btnAddStep">+ Add Step</button>
+          </div>
+          <div class="item-list" id="stepList"></div>
+        </div>
+      </section>
+
+      <!-- TAB 5: CHECKLIST & CLAIM DESK -->
+      <section class="tab-panel" id="tab-checklist">
+        <div class="card">
+          <div class="card-head">
+            <div><h2>Document Checklist Items (EN / Hindi)</h2><p>Category select karein aur documents add, edit ya remove karein.</p></div>
+            <div style="display:flex;gap:8px;align-items:center;">
+              <select id="chkCatSelect" style="padding:7px 12px;border-radius:10px;border:1.5px solid var(--border);font-size:0.8rem;font-weight:700;">
+                <option value="Insurance">Insurance</option>
+                <option value="Loans">Loans</option>
+                <option value="Investments">Investments</option>
+              </select>
+              <button class="btn btn-navy btn-sm" type="button" id="btnAddDoc">+ Add Document</button>
+            </div>
+          </div>
+          <div class="item-list" id="docList"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head"><div><h2>Dedicated Claim Support &amp; Policy Renewal Banner</h2><p>Claim banner ka text aur optional background image edit karein.</p></div></div>
+          <div class="grid-2">
+            <div class="field"><label>Badge (EN)</label><input type="text" id="clBadgeEn" /></div>
+            <div class="field"><label>Badge (Hindi)</label><input type="text" id="clBadgeHi" /></div>
+            <div class="field"><label>Title (EN)</label><input type="text" id="clTitleEn" /></div>
+            <div class="field"><label>Title (Hindi)</label><input type="text" id="clTitleHi" /></div>
+            <div class="field"><label>Button Text (EN)</label><input type="text" id="clCtaEn" /></div>
+            <div class="field"><label>Button Text (Hindi)</label><input type="text" id="clCtaHi" /></div>
+          </div>
+          <div class="field"><label>Description (EN)</label><textarea id="clDescEn" rows="2"></textarea></div>
+          <div class="field"><label>Description (Hindi)</label><textarea id="clDescHi" rows="2"></textarea></div>
+          <div class="img-slot">
+            <div class="img-thumb" id="prevClaimImg">None</div>
+            <div class="img-controls">
+              <input type="text" id="clImg" placeholder="Optional Banner Background Image URL ya Upload karein" />
+              <div class="img-btn-row">
+                <label class="btn btn-outline btn-sm">Upload Banner Image<input type="file" accept="image/*" hidden id="fileClaimImg" /></label>
+                <button class="btn btn-soft btn-sm" type="button" id="btnClearClaimImg">Clear</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 6: FAQs & VENTURE PORTALS -->
+      <section class="tab-panel" id="tab-faq">
+        <div class="card">
+          <div class="card-head">
+            <div><h2>Frequently Asked Questions (EN / Hindi)</h2><p>FAQs add, edit ya remove karein.</p></div>
+            <button class="btn btn-navy btn-sm" type="button" id="btnAddFaq">+ Add FAQ</button>
+          </div>
+          <div class="item-list" id="faqList"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <div><h2>Venture Portals (2-Column Footer Cards)</h2><p>Footer me AKS EMPIRE Venture Portals cards add, edit, reorder ya remove karein.</p></div>
+            <button class="btn btn-navy btn-sm" type="button" id="btnAddUnit">+ Add Venture Card</button>
+          </div>
+          <div class="item-list" id="unitList"></div>
+        </div>
+      </section>
+
+      <!-- TAB 7: CONTACT, SOCIALS & AI ASSISTANT -->
+      <section class="tab-panel" id="tab-contact">
+        <div class="card">
+          <div class="card-head"><div><h2>WhatsApp Numbers, Official Email &amp; Footer</h2><p>Enquiry/Support WhatsApp, official email, operations text aur footer links update karein.</p></div></div>
+          <div class="grid-3">
+            <div class="field"><label>Enquiry WhatsApp (91...)</label><input type="text" id="cEnqWa" /></div>
+            <div class="field"><label>Phone Display</label><input type="text" id="cEnqDisp" /></div>
+            <div class="field"><label>Help &amp; Support WhatsApp (91...)</label><input type="text" id="cSupWa" /></div>
+            <div class="field"><label>Official Email</label><input type="email" id="cEmail" placeholder="empiresaks@gmail.com" /></div>
+            <div class="field"><label>Operations / Location Text</label><input type="text" id="cLoc" /></div>
+            <div class="field"><label>Website Display Label</label><input type="text" id="cDomTxt" placeholder="aksempire.com" /></div>
+          </div>
+          <div class="grid-2">
+            <div class="field"><label>Website Click URL (e.g. https://aksempires.github.io/Aks/)</label><input type="url" id="cDomUrl" /></div>
+            <div class="field"><label>Showcase Pill Click URL</label><input type="url" id="cMap" /></div>
+          </div>
+          <div class="field"><label>Footer About (EN)</label><textarea id="cAboutEn" rows="2"></textarea></div>
+          <div class="field"><label>Footer About (Hindi)</label><textarea id="cAboutHi" rows="2"></textarea></div>
+          <div class="field"><label>Footer Copyright Line</label><input type="text" id="cCopy" /></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head"><div><h2>Connect with AKS EMPIRE — Social Media Links</h2><p>Footer ke sabse niche circular icons ke links control karein (khali chhodne par wo icon hide ho jayega).</p></div></div>
+          <div class="grid-2">
+            <div class="field"><label>Social Bar Heading</label><input type="text" id="cSocTitle" placeholder="CONNECT WITH AKS EMPIRE" /></div>
+            <div class="field"><label>Instagram URL</label><input type="url" id="cSocIg" placeholder="https://www.instagram.com/..." /></div>
+            <div class="field"><label>Facebook URL</label><input type="url" id="cSocFb" placeholder="https://www.facebook.com/..." /></div>
+            <div class="field"><label>YouTube URL</label><input type="url" id="cSocYt" placeholder="https://www.youtube.com/..." /></div>
+            <div class="field"><label>Telegram URL</label><input type="url" id="cSocTg" placeholder="https://t.me/..." /></div>
+            <div class="field"><label>X (Twitter) URL (Optional)</label><input type="url" id="cSocX" placeholder="https://x.com/..." /></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <div><h2>Draggable AI Assistant (Ask Aksa)</h2><p>Floating AI button ka naam, subtitle, visibility aur EN/Hindi welcome greeting edit karein.</p></div>
+            <label class="toggle-row"><input type="checkbox" id="aiEnabled" /><span>Enable Floating AI Assistant</span></label>
+          </div>
+          <div class="grid-2">
+            <div class="field"><label>Button &amp; Assistant Name</label><input type="text" id="aiName" placeholder="Ask Aksa" /></div>
+            <div class="field"><label>Header Subtitle</label><input type="text" id="aiSub" placeholder="AKS EMPIRE • Artham Finance Assistant" /></div>
+            <div class="field"><label>Welcome Greeting (English)</label><textarea id="aiGreetEn" rows="3"></textarea></div>
+            <div class="field"><label>Welcome Greeting (Hindi)</label><textarea id="aiGreetHi" rows="3"></textarea></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 8: SECURITY & PUBLISH -->
+      <section class="tab-panel" id="tab-publish">
+        <div class="card">
+          <div class="card-head"><div><h2>Security Passcode, Export &amp; Live Publish</h2><p>Apna private passcode badlein aur changes sabhi visitors ke liye live publish karein.</p></div></div>
+          <div class="size-meter"><span>Total Content Size (Photos Included):</span><strong id="sizeText">0 KB / 900 KB</strong></div>
+          <div class="img-btn-row" style="margin-bottom:16px;">
+            <button class="btn btn-navy" type="button" id="btnExport">Download artham-data.json</button>
+            <label class="btn btn-outline">Import artham-data.json<input type="file" accept=".json,application/json" hidden id="inputImport" /></label>
+            <button class="btn btn-danger" type="button" id="btnReset">Reset Defaults</button>
+          </div>
+          <div class="grid-2" style="padding-top:14px;border-top:1px solid var(--border);">
+            <div class="field"><label for="newPin">New Local Passcode (Min 4 digits)</label><input type="password" id="newPin" inputmode="numeric" placeholder="Enter strong secret passcode" /></div>
+            <div class="field" style="justify-content:flex-end;"><button class="btn btn-teal" type="button" id="btnPin">Save New Passcode</button></div>
+          </div>
+          <p style="font-size:0.79rem;color:var(--muted);margin-top:8px;">
+            <strong>Security Lock:</strong> Cloud mode me sirf <code>empiresaks@gmail.com</code> aur <code>atulsingh.as4564@gmail.com</code> ko hi access milta hai. Public website par kahin bhi admin link nahi hai — <code>/admin.html</code> bookmark rakhein.
+          </p>
+        </div>
+      </section>
+    </main>
+
+    <div class="save-dock">
+      <button class="btn btn-navy" type="button" id="btnSaveAll">Save All Changes</button>
+      <button class="btn btn-outline" type="button" id="btnQuickExport">Export JSON</button>
+    </div>
+  </div>
+
+  <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
+  <script src="firebase-config.js?v=1"></script>
+  <script>
+  (function () {
+    'use strict';
+
+    var STORAGE_KEY = 'artham_cms_data_v1';
+    var PIN_KEY = 'artham_admin_pin_v1';
+    var SESSION_KEY = 'artham_admin_session_v1';
+    var ALLOWED_ADMIN_EMAILS = ['empiresaks@gmail.com', 'atulsingh.as4564@gmail.com'];
+    var DEFAULT_DATA = {"updatedAt": 0, "brand": {"name": "ARTHAM", "taglineLine1": "INSURANCE • LOANS", "taglineLine2": "• INVESTMENTS", "taglineFull": "INSURANCE • LOANS • INVESTMENTS", "logo": "", "parentUnit": "AKS FINANCIAL SERVICES", "parentVenture": "An AKS EMPIRE Venture", "officeHoursPillEn": "24×7 Online • Call Support (10 AM – 6 PM)", "officeHoursPillHi": "24×7 ऑनलाइन • कॉल सपोर्ट (सुबह 10 – शाम 6)", "heroBadgeEn": "AKS FINANCIAL SERVICES • Wealth & Protection Hub", "heroBadgeHi": "AKS फाइनेंशियल सर्विसेज • सुरक्षा और समृद्धि केंद्र", "heroTitleEn1": "Smart Wealth, One", "heroTitleEnHighlight": "Trusted Destination", "heroSubtitleEn": "Fast, reliable Life, Health & Motor Insurance, Personal, Home & Business Loans, and Mutual Funds & SIP Investments across Rewa & All India.", "heroTitleHi1": "स्मार्ट वेल्थ, एक", "heroTitleHiHighlight": "भरोसेमंद मंज़िल", "heroSubtitleHi": "रीवा और पूरे भारत में जीवन, स्वास्थ्य और वाहन बीमा, पर्सनल, होम और बिज़नेस लोन, तथा म्यूचुअल फंड और SIP निवेश के लिए विश्वसनीय सलाह।", "heroCardKickerEn": "360° Financial Ecosystem", "heroCardTitleEn": "Why Families Choose ARTHAM", "heroPoints": [{"num": "01", "titleEn": "Trusted Multi-Platform Network", "titleHi": "विश्वसनीय मल्टी-प्लेटफॉर्म नेटवर्क", "descEn": "Powered by LIC, Policybazaar, InsuranceDekho & Turtlemint for Insurance, and NJ Wealth & Wealthy for Mutual Funds.", "descHi": "बीमा के लिए LIC, Policybazaar, InsuranceDekho व Turtlemint, और म्यूचुअल फंड के लिए NJ Wealth व Wealthy का साथ।"}, {"num": "02", "titleEn": "End-to-End Claim & Documentation Support", "titleHi": "क्लेम और दस्तावेज़ में संपूर्ण सहायता", "descEn": "Dedicated digital & personal assistance across Rewa and All India from policy issuance to claim settlement.", "descHi": "रीवा और पूरे भारत में पॉलिसी लेने से लेकर क्लेम सेटलमेंट तक समर्पित डिजिटल व व्यक्तिगत सहयोग।"}, {"num": "03", "titleEn": "Backed by AKS EMPIRE", "titleHi": "AKS EMPIRE का भरोसा", "descEn": "Transparent processes, zero hidden charges, and long-term relationship commitment.", "descHi": "पारदर्शी प्रक्रिया, कोई छिपा हुआ शुल्क नहीं, और दीर्घकालिक रिश्तों की प्रतिबद्धता।"}], "pillars": [{"category": "Insurance", "tagEn": "Pillar 01 • Insurance", "tagHi": "स्तंभ 01 • बीमा", "titleEn": "Protection First", "titleHi": "सुरक्षा सर्वोपरि"}, {"category": "Loans", "tagEn": "Pillar 02 • Loans", "tagHi": "स्तंभ 02 • लोन", "titleEn": "Accessible Credit", "titleHi": "सुगम ऋण सुविधा"}, {"category": "Investments", "tagEn": "Pillar 03 • Investments", "tagHi": "स्तंभ 03 • निवेश", "titleEn": "Disciplined Growth", "titleHi": "नियमित धन वृद्धि"}]}, "menu": [{"label": "Services", "labelHi": "सेवाएं", "href": "#services", "visible": true}, {"label": "Calculators", "labelHi": "कैलकुलेटर", "href": "#calculators", "visible": true}, {"label": "Checklist", "labelHi": "दस्तावेज़ सूची", "href": "#checklist", "visible": true}, {"label": "Our Units", "labelHi": "हमारी इकाइयां", "href": "#our-units", "visible": true}, {"label": "Contact", "labelHi": "संपर्क करें", "href": "#contact", "visible": true}], "services": [{"id": "life-ins", "category": "Insurance", "badgeEn": "Insurance • Protection", "badgeHi": "बीमा • सुरक्षा", "titleEn": "Life & Term Insurance", "titleHi": "जीवन और टर्म बीमा", "descEn": "High-cover pure term plans & LIC policies via LIC, Policybazaar, InsuranceDekho & Turtlemint to secure your family’s future.", "descHi": "LIC, Policybazaar, InsuranceDekho और Turtlemint के माध्यम से उच्च कवर वाले टर्म प्लान और जीवन बीमा योजनाएं।", "highlightsEn": ["LIC, Policybazaar & Turtlemint", "High Claim Settlement Ratio"], "highlightsHi": ["LIC, Policybazaar व Turtlemint", "उच्च क्लेम सेटलमेंट अनुपात"], "rateTag": "Starts ₹500/mo", "image": ""}, {"id": "health-ins", "category": "Insurance", "badgeEn": "Insurance • Healthcare", "badgeHi": "बीमा • स्वास्थ्य", "titleEn": "Health & Mediclaim Cover", "titleHi": "हेल्थ और मेडिक्लेम बीमा", "descEn": "Compare & buy best family floater health policies via Policybazaar, InsuranceDekho & Turtlemint with cashless hospital care.", "descHi": "Policybazaar, InsuranceDekho और Turtlemint से तुलना करके सर्वश्रेष्ठ कैशलेस फैमिली हेल्थ कवर चुनें।", "highlightsEn": ["Policybazaar & InsuranceDekho", "Cashless Hospitalization & 80D"], "highlightsHi": ["Policybazaar व InsuranceDekho", "कैशलेस इलाज व धारा 80D बचत"], "rateTag": "Cashless Cover", "image": ""}, {"id": "motor-ins", "category": "Insurance", "badgeEn": "Insurance • Vehicles", "badgeHi": "बीमा • वाहन", "titleEn": "Motor & Commercial Insurance", "titleHi": "मोटर और कमर्शियल वाहन बीमा", "descEn": "Instant two-wheeler, car, tractor & commercial vehicle quotes through Turtlemint, InsuranceDekho & Policybazaar.", "descHi": "Turtlemint, InsuranceDekho और Policybazaar के ज़रिए बाइक, कार, ट्रैक्टर और कमर्शियल वाहनों का तुरंत बीमा।", "highlightsEn": ["Turtlemint & InsuranceDekho", "Instant Policy & Claim Support"], "highlightsHi": ["Turtlemint व InsuranceDekho", "तुरंत पॉलिसी व क्लेम सहायता"], "rateTag": "Instant Policy", "image": ""}, {"id": "personal-loan", "category": "Loans", "badgeEn": "Loans • Quick Credit", "badgeHi": "लोन • त्वरित ऋण", "titleEn": "Personal & Emergency Loans", "titleHi": "पर्सनल और इमरजेंसी लोन", "descEn": "Collateral-free personal loans for salaried and self-employed individuals with minimal paperwork and fast disbursal.", "descHi": "नौकरीपेशा और स्वरोजगार व्यक्तियों के लिए कम दस्तावेज़ों और तेज़ अप्रूवल के साथ पर्सनल लोन।", "highlightsEn": ["Flexible 1–5 Year Tenure", "Transparent Processing"], "highlightsHi": ["1 से 5 वर्ष तक आसान किस्तें", "पारदर्शी प्रोसेसिंग"], "rateTag": "From 10.5% p.a.", "image": ""}, {"id": "home-loan", "category": "Loans", "badgeEn": "Loans • Property", "badgeHi": "लोन • आवास", "titleEn": "Home & Property Loans", "titleHi": "होम और प्रॉपर्टी लोन", "descEn": "Affordable housing loans for home purchase, plot construction, or balance transfer at competitive interest rates.", "descHi": "नया घर खरीदने, निर्माण कराने या बैलेंस ट्रांसफर के लिए आकर्षक ब्याज दरों पर होम लोन।", "highlightsEn": ["Long Tenure up to 25 Yrs", "PMAY & Balance Transfer Help"], "highlightsHi": ["25 वर्ष तक लंबी अवधि", "बैलेंस ट्रांसफर सुविधा"], "rateTag": "From 8.5% p.a.", "image": ""}, {"id": "business-loan", "category": "Loans", "badgeEn": "Loans • MSME & Trade", "badgeHi": "लोन • व्यापार", "titleEn": "Business, MSME & Mudra Loans", "titleHi": "बिज़नेस, MSME और मुद्रा लोन", "descEn": "Working capital, shop expansion, machinery, and Mudra loans tailored for local traders and entrepreneurs.", "descHi": "दुकान विस्तार, वर्किंग कैपिटल, मशीनरी और व्यापारियों के लिए विशेष MSME व मुद्रा लोन सहायता।", "highlightsEn": ["Shop & Udyam Registration Help", "Quick Sanction Support"], "highlightsHi": ["उद्यम रजिस्ट्रेशन सहायता", "तेज़ लोन स्वीकृति"], "rateTag": "Quick MSME Credit", "image": ""}, {"id": "mutual-funds", "category": "Investments", "badgeEn": "Investments • Wealth", "badgeHi": "निवेश • वेल्थ", "titleEn": "Mutual Funds & Monthly SIP", "titleHi": "म्यूचुअल फंड और मासिक SIP", "descEn": "Build long-term wealth with disciplined monthly SIPs starting from ₹500 powered by NJ Wealth & Wealthy platforms.", "descHi": "NJ Wealth और Wealthy प्लेटफॉर्म के साथ ₹500 प्रति माह से टॉप इक्विटी और हाइब्रिड म्यूचुअल फंड में नियमित SIP शुरू करें।", "highlightsEn": ["Powered by NJ Wealth & Wealthy", "Start with ₹500/month"], "highlightsHi": ["NJ Wealth और Wealthy प्लेटफॉर्म", "₹500/माह से शुरुआत"], "rateTag": "SIP From ₹500", "image": ""}, {"id": "tax-retirement", "category": "Investments", "badgeEn": "Investments • Tax & Pension", "badgeHi": "निवेश • टैक्स व पेंशन", "titleEn": "Tax-Saving ELSS & Retirement", "titleHi": "टैक्स सेविंग ELSS और रिटायरमेंट", "descEn": "Save taxes under Section 80C and plan retirement portfolios seamlessly through NJ Wealth, Wealthy & LIC pension plans.", "descHi": "NJ Wealth, Wealthy और LIC पेंशन प्लान के माध्यम से धारा 80C के तहत टैक्स बचाएं और रिटायरमेंट फंड बनाएं।", "highlightsEn": ["NJ Wealth, Wealthy & LIC", "Shortest 3-Yr Lock-in (ELSS)"], "highlightsHi": ["NJ Wealth, Wealthy व LIC", "सबसे कम 3 वर्ष लॉक-इन"], "rateTag": "Sec 80C Tax Save", "image": ""}, {"id": "child-fd", "category": "Investments", "badgeEn": "Investments • Family Goals", "badgeHi": "निवेश • पारिवारिक लक्ष्य", "titleEn": "Child Education & Guaranteed Plans", "titleHi": "चाइल्ड एजुकेशन और गारंटीड प्लान", "descEn": "Dedicated milestone funds for children’s education & marriage combining LIC guaranteed plans with NJ Wealth & Wealthy SIPs.", "descHi": "LIC गारंटीड प्लान और NJ Wealth व Wealthy SIP के साथ बच्चों की उच्च शिक्षा और विवाह के लिए सुरक्षित लक्ष्य फंड।", "highlightsEn": ["LIC + NJ Wealth & Wealthy", "Milestone Payout Planning"], "highlightsHi": ["LIC + NJ Wealth व Wealthy", "लक्ष्य आधारित भुगतान"], "rateTag": "Goal Planning", "image": ""}], "partners": {"insurance": ["LIC of India", "Policybazaar", "InsuranceDekho", "Turtlemint"], "investments": ["NJ Wealth", "Wealthy", "All Leading AMCs & SIPs"]}, "steps": [{"num": "01", "color": "navy", "titleEn": "Free Need Analysis", "titleHi": "निःशुल्क आवश्यकता विश्लेषण", "descEn": "Compare top plans across LIC, Policybazaar, NJ Wealth & leading banks.", "descHi": "LIC, Policybazaar, NJ Wealth और प्रमुख बैंकों की योजनाओं की तुलना करें।"}, {"num": "02", "color": "teal", "titleEn": "100% Digital / Paperless KYC", "titleHi": "100% डिजिटल / पेपरलेस KYC", "descEn": "Fast paperless onboarding & documentation guidance across Rewa & All India.", "descHi": "रीवा और पूरे भारत में तेज़ डिजिटल ऑनबोर्डिंग और दस्तावेज़ मार्गदर्शन।"}, {"num": "03", "color": "gold", "titleEn": "Lifetime Claim & SIP Support", "titleHi": "आजीवन क्लेम और SIP सपोर्ट", "descEn": "Dedicated WhatsApp assistance for claims, renewals & portfolio reviews.", "descHi": "क्लेम, रिन्यूअल और पोर्टफोलियो समीक्षा के लिए समर्पित व्हाट्सएप सहायता।"}], "calculators": {"emiDefaultAmount": 500000, "emiMinAmount": 50000, "emiMaxAmount": 5000000, "emiDefaultRate": 10.5, "emiMinRate": 6, "emiMaxRate": 24, "emiDefaultYears": 5, "emiMaxYears": 25, "sipDefaultAmount": 5000, "sipMinAmount": 500, "sipMaxAmount": 100000, "sipDefaultRate": 12, "sipMinRate": 6, "sipMaxRate": 22, "sipDefaultYears": 10, "sipMaxYears": 30, "coverDefaultIncome": 600000, "coverDefaultAge": 30, "coverDefaultLoan": 500000, "coverMultUnder30": 20, "coverMultUnder40": 15, "coverMultUnder50": 12, "coverMultOver50": 10}, "checklist": {"Insurance": [{"en": "Aadhaar Card & PAN Card (Proposer KYC)", "hi": "आधार कार्ड और पैन कार्ड (KYC के लिए)"}, {"en": "Passport-size Photograph & Active Mobile/Email", "hi": "पासपोर्ट साइज फोटो और सक्रिय मोबाइल नंबर/ईमेल"}, {"en": "Nominee Details (Name, DOB & Relationship)", "hi": "नॉमिनी विवरण (नाम, जन्मतिथि और संबंध)"}, {"en": "Bank Cancelled Cheque / Passbook (for Auto-Debit & Claims)", "hi": "बैंक कैंसिल चेक या पासबुक (क्लेम और ऑटो-डेबिट हेतु)"}, {"en": "Previous Policy Copy / Vehicle RC (for Renewal or Motor Cover)", "hi": "पुरानी पॉलिसी कॉपी या वाहन RC (रिन्यूअल/मोटर बीमा हेतु)"}], "Loans": [{"en": "PAN Card & Aadhaar Card (Applicant & Co-Applicant)", "hi": "पैन कार्ड और आधार कार्ड (आवेदक और सह-आवेदक)"}, {"en": "Last 6 Months Bank Statement (PDF / Passbook)", "hi": "पिछले 6 महीने का बैंक स्टेटमेंट"}, {"en": "Income Proof: Salary Slips / Form-16 OR 2-Year ITR", "hi": "आय प्रमाण: सैलरी स्लिप / फॉर्म-16 या 2 वर्ष का ITR"}, {"en": "Business Proof (Udyam / Gumasta / GST) for Business Loans", "hi": "व्यापार प्रमाण (उद्यम / गुमाश्ता / GST) बिज़नेस लोन हेतु"}, {"en": "Property Registry / Chain Documents (for Home/LAP Loans)", "hi": "प्रॉपर्टी रजिस्ट्री दस्तावेज़ (होम या प्रॉपर्टी लोन हेतु)"}], "Investments": [{"en": "PAN Card (Mandatory for Mutual Fund & SIP KYC)", "hi": "पैन कार्ड (म्यूचुअल फंड और SIP KYC के लिए अनिवार्य)"}, {"en": "Aadhaar Card linked with Mobile Number (for e-KYC)", "hi": "मोबाइल नंबर से लिंक आधार कार्ड (तुरंत e-KYC हेतु)"}, {"en": "Personal Bank Account Details (Cancelled Cheque / Statement)", "hi": "बैंक खाता विवरण (कैंसिल चेक या बैंक स्टेटमेंट)"}, {"en": "Nominee Name, Date of Birth & Share Percentage", "hi": "नॉमिनी का नाम, जन्मतिथि और हिस्सेदारी प्रतिशत"}, {"en": "Email ID & Signature Scan for Digital Folio Setup", "hi": "डिजिटल फोलियो सेटअप के लिए ईमेल आईडी और हस्ताक्षर"}]}, "claimBanner": {"badgeEn": "Priority Client Desk", "badgeHi": "प्राथमिकता ग्राहक डेस्क", "titleEn": "Dedicated Claim Support & Policy Renewal Desk", "titleHi": "समर्पित क्लेम सपोर्ट और पॉलिसी रिन्यूअल डेस्क", "descEn": "Need urgent hospitalization claim assistance, motor accident claim support, or timely LIC/Health policy renewal reminders? Even if your existing policy wasn't bought through us, we are here to help.", "descHi": "अस्पताल में भर्ती क्लेम, वाहन दुर्घटना क्लेम या LIC/हेल्थ पॉलिसी रिन्यूअल में तुरंत मदद चाहिए? भले ही पॉलिसी कहीं और से ली गई हो, हम सहायता के लिए तैयार हैं।", "ctaEn": "Get Instant Claim / Renewal Help", "ctaHi": "तुरंत क्लेम / रिन्यूअल सहायता पाएं", "image": ""}, "faqs": [{"qEn": "How does ARTHAM (AKS Financial Services) operate?", "qHi": "ARTHAM (AKS फाइनेंशियल सर्विसेज) कैसे काम करता है?", "aEn": "ARTHAM operates 100% digitally from Govindgarh, Dist. Rewa (M.P.), serving families and businesses across Rewa, Madhya Pradesh, and All India via 24×7 online consultation and paperless onboarding.", "aHi": "ARTHAM गोविंदगढ़, जिला रीवा (म.प्र.) से 100% डिजिटल रूप से संचालित होता है और रीवा, मध्य प्रदेश व पूरे भारत में 24×7 ऑनलाइन परामर्श और पेपरलेस सेवाएं प्रदान करता है।"}, {"qEn": "Which Insurance and Investment platforms do you work with?", "qHi": "आप किन बीमा और निवेश प्लेटफॉर्म के साथ काम करते हैं?", "aEn": "For Life, Health, and Motor Insurance we work across LIC of India, Policybazaar, InsuranceDekho, and Turtlemint. For Mutual Funds & SIPs we partner with NJ Wealth and Wealthy.", "aHi": "जीवन, स्वास्थ्य और वाहन बीमा के लिए हम LIC ऑफ इंडिया, Policybazaar, InsuranceDekho और Turtlemint के साथ काम करते हैं। म्यूचुअल फंड और SIP के लिए NJ Wealth और Wealthy प्लेटफॉर्म उपलब्ध हैं।"}, {"qEn": "Is there any fee for financial consultation or comparing plans?", "qHi": "क्या वित्तीय परामर्श या योजनाओं की तुलना करने के लिए कोई शुल्क लगता है?", "aEn": "No. Our initial financial consultation, plan comparison, and document readiness guidance are 100% free of cost with zero hidden charges.", "aHi": "नहीं। हमारा प्रारंभिक वित्तीय परामर्श, योजनाओं की तुलना और दस्तावेज़ मार्गदर्शन 100% निःशुल्क है और इसमें कोई छिपा हुआ शुल्क नहीं है।"}, {"qEn": "Can you help with claims or renewals for an existing policy bought elsewhere?", "qHi": "क्या आप किसी अन्य जगह से ली गई पुरानी पॉलिसी के क्लेम या रिन्यूअल में मदद करते हैं?", "aEn": "Yes! Our Help & Support desk assists clients with LIC/Health renewals, hospitalization claims, and motor claims even if the policy was purchased earlier from another advisor.", "aHi": "हाँ! हमारा हेल्प एंड सपोर्ट डेस्क पुरानी LIC/हेल्थ पॉलिसी के रिन्यूअल, अस्पताल क्लेम और वाहन क्लेम में पूरी सहायता करता है।"}], "units": [{"name": "AKS EMPIRE", "subtitle": "Main Parent Hub", "icon": "empire", "link": "https://aksempires.github.io/Aks/"}, {"name": "SOLVIA", "subtitle": "Online & Finance", "icon": "solvia", "link": "https://aksempires.github.io/Solvia/"}, {"name": "KREON", "subtitle": "Web & Mobile Tech", "icon": "kreon", "link": "https://aksempires.github.io/Kreon/"}, {"name": "ROOMZY", "subtitle": "Room Rentals & PG", "icon": "roomzy", "link": "https://aksempires.github.io/Roomzy/"}, {"name": "SAFAR", "subtitle": "Travel & Cabs", "icon": "safar", "link": "https://aksempires.github.io/Safar/"}, {"name": "HOMECRAFT", "subtitle": "Home & Interiors", "icon": "homecraft", "link": "https://aksempires.github.io/Homecraft/"}], "contact": {"enquiryWhatsapp": "917804872610", "enquiryDisplay": "+91 78048 72610", "supportWhatsapp": "917804872610", "email": "empiresaks@gmail.com", "location": "100% Online • Rewa (M.P.) & All India", "mapUrl": "https://aksempires.github.io/Aks/", "domainText": "aksempire.com", "domainUrl": "https://aksempires.github.io/Aks/", "footerAboutEn": "AKS FINANCIAL SERVICES | An AKS EMPIRE Venture. Your trusted online destination across Rewa (M.P.) & All India for Life, Health & Motor Insurance, Personal, Home & Business Loans, and Mutual Funds & SIP Investments.", "footerAboutHi": "AKS फाइनेंशियल सर्विसेज | An AKS EMPIRE Venture. रीवा (म.प्र.) और पूरे भारत में जीवन, स्वास्थ्य और वाहन बीमा, पर्सनल, होम और बिज़नेस लोन, तथा म्यूचुअल फंड और SIP निवेश के लिए आपका विश्वसनीय ऑनलाइन केंद्र।", "footerCopyright": "© 2026 ARTHAM — AKS FINANCIAL SERVICES | An AKS EMPIRE Venture. All Rights Reserved.", "socialTitle": "CONNECT WITH AKS EMPIRE", "socials": {"instagram": "https://www.instagram.com/aks_empires?gwpx=MWc4aGs0NW8wc2VoYg==", "facebook": "https://www.facebook.com/share/1FHucmRz3Z/", "youtube": "https://www.youtube.com/channel/UC1mTWSUuj5QJGnz1FOPQQjw", "telegram": "https://t.me/aks_empires", "x": ""}}, "assistant": {"enabled": true, "name": "Ask Aksa", "subtitle": "AKS EMPIRE • Artham Finance Assistant", "greetingEn": "Namaste! I'm Aksa from AKS EMPIRE. Looking for Insurance quotes, Loan EMI help, Mutual Fund SIP, or Claim Support from ARTHAM?", "greetingHi": "नमस्ते! मैं अक्सा (AKS EMPIRE) हूँ। क्या आपको ARTHAM से बीमा (Insurance), लोन EMI, म्यूचुअल फंड SIP या क्लेम सपोर्ट की जानकारी चाहिए?"}};
+
+    var state = JSON.parse(JSON.stringify(DEFAULT_DATA));
+    var isCloud = false, db = null, auth = null;
+
+    function escH(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+    function escA(s) { return escH(s).replace(/"/g, '&quot;'); }
+    function isAllowedAdmin(email) {
+      return ALLOWED_ADMIN_EMAILS.indexOf(String(email || '').trim().toLowerCase()) !== -1;
+    }
+    function toast(msg, err) {
+      var t = document.getElementById('toast');
+      t.textContent = msg;
+      t.className = 'toast show' + (err ? ' err' : '');
+      clearTimeout(t._tm);
+      t._tm = setTimeout(function () { t.className = 'toast'; }, 3200);
+    }
+
+    function hasFirebase() {
+      var cfg = window.ARTHAM_FIREBASE_CONFIG;
+      return !!(cfg && cfg.apiKey && cfg.projectId && typeof firebase !== 'undefined');
+    }
+
+    function mergeDefaults(inc) {
+      var base = JSON.parse(JSON.stringify(DEFAULT_DATA));
+      if (!inc || typeof inc !== 'object') return base;
+      Object.keys(base).forEach(function (k) {
+        if (inc[k] !== undefined) {
+          if (Array.isArray(base[k])) {
+            base[k] = Array.isArray(inc[k]) ? inc[k] : base[k];
+          } else if (base[k] && typeof base[k] === 'object') {
+            base[k] = Object.assign({}, base[k], inc[k]);
+            if (k === 'contact') {
+              base.contact.socials = Object.assign({}, DEFAULT_DATA.contact.socials, (inc.contact && inc.contact.socials) || {});
+            }
+          } else {
+            base[k] = inc[k];
+          }
+        }
+      });
+      return base;
+    }
+
+    function compressImg(file, maxPx, cb) {
+      var r = new FileReader();
+      r.onload = function (ev) {
+        var img = new Image();
+        img.onload = function () {
+          var w = img.width, h = img.height, m = maxPx || 500;
+          if (w > m || h > m) {
+            if (w >= h) { h = Math.round(h * (m / w)); w = m; }
+            else { w = Math.round(w * (m / h)); h = m; }
+          }
+          var cv = document.createElement('canvas');
+          cv.width = w; cv.height = h;
+          cv.getContext('2d').drawImage(img, 0, 0, w, h);
+          var out = cv.toDataURL('image/webp', 0.8);
+          if (out.indexOf('data:image/webp') !== 0) out = cv.toDataURL('image/jpeg', 0.8);
+          cb(out);
+        };
+        img.src = ev.target.result;
+      };
+      r.readAsDataURL(file);
+    }
+
+    function updateSize() {
+      var kb = Math.round(new Blob([JSON.stringify(state)]).size / 1024);
+      var el = document.getElementById('sizeText');
+      if (el) {
+        el.textContent = kb + ' KB / 900 KB';
+        el.style.color = kb > 850 ? '#DC2626' : (kb > 600 ? '#D97706' : '#059669');
+      }
+      return kb;
+    }
+
+    function moveItem(arr, i, d, fn) {
+      var t = i + d;
+      if (t < 0 || t >= arr.length) return;
+      var tmp = arr[i]; arr[i] = arr[t]; arr[t] = tmp;
+      fn();
+    }
+
+    function fillFields() {
+      var b = state.brand || {}, cl = state.calculators || {}, p = state.partners || {}, cb = state.claimBanner || {}, c = state.contact || {}, s = c.socials || {}, a = state.assistant || {};
+      document.getElementById('bLogo').value = b.logo || '';
+      document.getElementById('prevLogoBox').innerHTML = b.logo ? '<img src="' + escA(b.logo) + '" alt="Logo">' : 'SVG';
+      document.getElementById('bName').value = b.name || '';
+      document.getElementById('bTag1').value = b.taglineLine1 || '';
+      document.getElementById('bTag2').value = b.taglineLine2 || '';
+      document.getElementById('bTagFull').value = b.taglineFull || '';
+      document.getElementById('bUnit').value = b.parentUnit || '';
+      document.getElementById('bVenture').value = b.parentVenture || '';
+      document.getElementById('bHoursEn').value = b.officeHoursPillEn || '';
+      document.getElementById('bHoursHi').value = b.officeHoursPillHi || '';
+      document.getElementById('bHeroBadgeEn').value = b.heroBadgeEn || '';
+      document.getElementById('bHeroEn1').value = b.heroTitleEn1 || '';
+      document.getElementById('bHeroEnHi').value = b.heroTitleEnHighlight || '';
+      document.getElementById('bHeroSubEn').value = b.heroSubtitleEn || '';
+      document.getElementById('bHeroBadgeHi').value = b.heroBadgeHi || '';
+      document.getElementById('bHeroHi1').value = b.heroTitleHi1 || '';
+      document.getElementById('bHeroHiHi').value = b.heroTitleHiHighlight || '';
+      document.getElementById('bHeroSubHi').value = b.heroSubtitleHi || '';
+
+      document.getElementById('cEmiDef').value = cl.emiDefaultAmount || 500000;
+      document.getElementById('cEmiMin').value = cl.emiMinAmount || 50000;
+      document.getElementById('cEmiMax').value = cl.emiMaxAmount || 5000000;
+      document.getElementById('cEmiRate').value = cl.emiDefaultRate || 10.5;
+      document.getElementById('cEmiRateMin').value = cl.emiMinRate || 6;
+      document.getElementById('cEmiRateMax').value = cl.emiMaxRate || 24;
+      document.getElementById('cEmiYrs').value = cl.emiDefaultYears || 5;
+      document.getElementById('cEmiYrsMax').value = cl.emiMaxYears || 25;
+
+      document.getElementById('cSipDef').value = cl.sipDefaultAmount || 5000;
+      document.getElementById('cSipMin').value = cl.sipMinAmount || 500;
+      document.getElementById('cSipMax').value = cl.sipMaxAmount || 100000;
+      document.getElementById('cSipRate').value = cl.sipDefaultRate || 12;
+      document.getElementById('cSipRateMin').value = cl.sipMinRate || 6;
+      document.getElementById('cSipRateMax').value = cl.sipMaxRate || 22;
+      document.getElementById('cSipYrs').value = cl.sipDefaultYears || 10;
+      document.getElementById('cSipYrsMax').value = cl.sipMaxYears || 30;
+
+      document.getElementById('cCov30').value = cl.coverMultUnder30 || 20;
+      document.getElementById('cCov40').value = cl.coverMultUnder40 || 15;
+      document.getElementById('cCov50').value = cl.coverMultUnder50 || 12;
+      document.getElementById('cCov51').value = cl.coverMultOver50 || 10;
+
+      document.getElementById('pInsList').value = (p.insurance || []).join(', ');
+      document.getElementById('pInvList').value = (p.investments || []).join(', ');
+
+      document.getElementById('clBadgeEn').value = cb.badgeEn || '';
+      document.getElementById('clBadgeHi').value = cb.badgeHi || '';
+      document.getElementById('clTitleEn').value = cb.titleEn || '';
+      document.getElementById('clTitleHi').value = cb.titleHi || '';
+      document.getElementById('clCtaEn').value = cb.ctaEn || '';
+      document.getElementById('clCtaHi').value = cb.ctaHi || '';
+      document.getElementById('clDescEn').value = cb.descEn || '';
+      document.getElementById('clDescHi').value = cb.descHi || '';
+      document.getElementById('clImg').value = cb.image || '';
+      document.getElementById('prevClaimImg').innerHTML = cb.image ? '<img src="' + escA(cb.image) + '" alt="Claim">' : 'None';
+
+      document.getElementById('cEnqWa').value = c.enquiryWhatsapp || '917804872610';
+      document.getElementById('cEnqDisp').value = c.enquiryDisplay || '+91 78048 72610';
+      document.getElementById('cSupWa').value = c.supportWhatsapp || '917804872610';
+      document.getElementById('cEmail').value = c.email || 'empiresaks@gmail.com';
+      document.getElementById('cLoc').value = c.location || '';
+      document.getElementById('cMap').value = c.mapUrl || 'https://aksempires.github.io/Aks/';
+      document.getElementById('cDomTxt').value = c.domainText || 'aksempire.com';
+      document.getElementById('cDomUrl').value = c.domainUrl || 'https://aksempires.github.io/Aks/';
+      document.getElementById('cAboutEn').value = c.footerAboutEn || '';
+      document.getElementById('cAboutHi').value = c.footerAboutHi || '';
+      document.getElementById('cCopy').value = c.footerCopyright || '';
+
+      document.getElementById('cSocTitle').value = c.socialTitle || 'CONNECT WITH AKS EMPIRE';
+      document.getElementById('cSocIg').value = s.instagram || '';
+      document.getElementById('cSocFb').value = s.facebook || '';
+      document.getElementById('cSocYt').value = s.youtube || '';
+      document.getElementById('cSocTg').value = s.telegram || '';
+      document.getElementById('cSocX').value = s.x || '';
+
+      document.getElementById('aiEnabled').checked = a.enabled !== false;
+      document.getElementById('aiName').value = a.name || 'Ask Aksa';
+      document.getElementById('aiSub').value = a.subtitle || '';
+      document.getElementById('aiGreetEn').value = a.greetingEn || '';
+      document.getElementById('aiGreetHi').value = a.greetingHi || '';
+
+      renderHeroPoints(); renderMenuList(); renderSrvList();
+      renderStepList(); renderDocList(); renderFaqList(); renderUnitList();
+      updateSize();
+    }
+
+    function readFields() {
+      state.brand.logo = document.getElementById('bLogo').value.trim();
+      state.brand.name = document.getElementById('bName').value.trim() || 'ARTHAM';
+      state.brand.taglineLine1 = document.getElementById('bTag1').value.trim();
+      state.brand.taglineLine2 = document.getElementById('bTag2').value.trim();
+      state.brand.taglineFull = document.getElementById('bTagFull').value.trim();
+      state.brand.parentUnit = document.getElementById('bUnit').value.trim();
+      state.brand.parentVenture = document.getElementById('bVenture').value.trim();
+      state.brand.officeHoursPillEn = document.getElementById('bHoursEn').value.trim();
+      state.brand.officeHoursPillHi = document.getElementById('bHoursHi').value.trim();
+      state.brand.heroBadgeEn = document.getElementById('bHeroBadgeEn').value.trim();
+      state.brand.heroTitleEn1 = document.getElementById('bHeroEn1').value.trim();
+      state.brand.heroTitleEnHighlight = document.getElementById('bHeroEnHi').value.trim();
+      state.brand.heroSubtitleEn = document.getElementById('bHeroSubEn').value.trim();
+      state.brand.heroBadgeHi = document.getElementById('bHeroBadgeHi').value.trim();
+      state.brand.heroTitleHi1 = document.getElementById('bHeroHi1').value.trim();
+      state.brand.heroTitleHiHighlight = document.getElementById('bHeroHiHi').value.trim();
+      state.brand.heroSubtitleHi = document.getElementById('bHeroSubHi').value.trim();
+
+      state.calculators.emiDefaultAmount = Number(document.getElementById('cEmiDef').value) || 500000;
+      state.calculators.emiMinAmount = Number(document.getElementById('cEmiMin').value) || 50000;
+      state.calculators.emiMaxAmount = Number(document.getElementById('cEmiMax').value) || 5000000;
+      state.calculators.emiDefaultRate = Number(document.getElementById('cEmiRate').value) || 10.5;
+      state.calculators.emiMinRate = Number(document.getElementById('cEmiRateMin').value) || 6;
+      state.calculators.emiMaxRate = Number(document.getElementById('cEmiRateMax').value) || 24;
+      state.calculators.emiDefaultYears = Number(document.getElementById('cEmiYrs').value) || 5;
+      state.calculators.emiMaxYears = Number(document.getElementById('cEmiYrsMax').value) || 25;
+
+      state.calculators.sipDefaultAmount = Number(document.getElementById('cSipDef').value) || 5000;
+      state.calculators.sipMinAmount = Number(document.getElementById('cSipMin').value) || 500;
+      state.calculators.sipMaxAmount = Number(document.getElementById('cSipMax').value) || 100000;
+      state.calculators.sipDefaultRate = Number(document.getElementById('cSipRate').value) || 12;
+      state.calculators.sipMinRate = Number(document.getElementById('cSipRateMin').value) || 6;
+      state.calculators.sipMaxRate = Number(document.getElementById('cSipRateMax').value) || 22;
+      state.calculators.sipDefaultYears = Number(document.getElementById('cSipYrs').value) || 10;
+      state.calculators.sipMaxYears = Number(document.getElementById('cSipYrsMax').value) || 30;
+
+      state.calculators.coverMultUnder30 = Number(document.getElementById('cCov30').value) || 20;
+      state.calculators.coverMultUnder40 = Number(document.getElementById('cCov40').value) || 15;
+      state.calculators.coverMultUnder50 = Number(document.getElementById('cCov50').value) || 12;
+      state.calculators.coverMultOver50 = Number(document.getElementById('cCov51').value) || 10;
+
+      state.partners.insurance = document.getElementById('pInsList').value.split(',').map(function (x) { return x.trim(); }).filter(Boolean);
+      state.partners.investments = document.getElementById('pInvList').value.split(',').map(function (x) { return x.trim(); }).filter(Boolean);
+
+      state.claimBanner.badgeEn = document.getElementById('clBadgeEn').value.trim();
+      state.claimBanner.badgeHi = document.getElementById('clBadgeHi').value.trim();
+      state.claimBanner.titleEn = document.getElementById('clTitleEn').value.trim();
+      state.claimBanner.titleHi = document.getElementById('clTitleHi').value.trim();
+      state.claimBanner.ctaEn = document.getElementById('clCtaEn').value.trim();
+      state.claimBanner.ctaHi = document.getElementById('clCtaHi').value.trim();
+      state.claimBanner.descEn = document.getElementById('clDescEn').value.trim();
+      state.claimBanner.descHi = document.getElementById('clDescHi').value.trim();
+      state.claimBanner.image = document.getElementById('clImg').value.trim();
+
+      state.contact.enquiryWhatsapp = document.getElementById('cEnqWa').value.replace(/\D/g, '');
+      state.contact.enquiryDisplay = document.getElementById('cEnqDisp').value.trim();
+      state.contact.supportWhatsapp = document.getElementById('cSupWa').value.replace(/\D/g, '');
+      state.contact.email = document.getElementById('cEmail').value.trim() || 'empiresaks@gmail.com';
+      state.contact.location = document.getElementById('cLoc').value.trim();
+      state.contact.mapUrl = document.getElementById('cMap').value.trim() || 'https://aksempires.github.io/Aks/';
+      state.contact.domainText = document.getElementById('cDomTxt').value.trim() || 'aksempire.com';
+      state.contact.domainUrl = document.getElementById('cDomUrl').value.trim() || 'https://aksempires.github.io/Aks/';
+      state.contact.footerAboutEn = document.getElementById('cAboutEn').value.trim();
+      state.contact.footerAboutHi = document.getElementById('cAboutHi').value.trim();
+      state.contact.footerCopyright = document.getElementById('cCopy').value.trim();
+
+      state.contact.socialTitle = document.getElementById('cSocTitle').value.trim() || 'CONNECT WITH AKS EMPIRE';
+      state.contact.socials = {
+        instagram: document.getElementById('cSocIg').value.trim(),
+        facebook: document.getElementById('cSocFb').value.trim(),
+        youtube: document.getElementById('cSocYt').value.trim(),
+        telegram: document.getElementById('cSocTg').value.trim(),
+        x: document.getElementById('cSocX').value.trim()
+      };
+
+      state.assistant = {
+        enabled: !!document.getElementById('aiEnabled').checked,
+        name: document.getElementById('aiName').value.trim() || 'Ask Aksa',
+        subtitle: document.getElementById('aiSub').value.trim() || 'AKS EMPIRE • Artham Finance Assistant',
+        greetingEn: document.getElementById('aiGreetEn').value.trim(),
+        greetingHi: document.getElementById('aiGreetHi').value.trim()
+      };
+
+      state.updatedAt = Date.now();
+    }
+
+    function renderHeroPoints() {
+      var list = document.getElementById('heroPointsList');
+      list.innerHTML = '';
+      (state.brand.heroPoints || []).forEach(function (pt, i) {
+        var box = document.createElement('div');
+        box.className = 'item-box';
+        box.innerHTML =
+          '<div class="grid-2">' +
+            '<div class="field"><label>Title (EN)</label><input type="text" value="' + escA(pt.titleEn) + '" data-hpf="titleEn" data-i="' + i + '" /></div>' +
+            '<div class="field"><label>Title (Hindi)</label><input type="text" value="' + escA(pt.titleHi) + '" data-hpf="titleHi" data-i="' + i + '" /></div>' +
+            '<div class="field"><label>Description (EN)</label><input type="text" value="' + escA(pt.descEn) + '" data-hpf="descEn" data-i="' + i + '" /></div>' +
+            '<div class="field"><label>Description (Hindi)</label><input type="text" value="' + escA(pt.descHi) + '" data-hpf="descHi" data-i="' + i + '" /></div>' +
+          '</div>';
+        list.appendChild(box);
+      });
+      list.querySelectorAll('[data-hpf]').forEach(function (el) { el.addEventListener('input', function () { state.brand.heroPoints[+el.dataset.i][el.dataset.hpf] = el.value; }); });
+    }
+
+    function renderMenuList() {
+      var list = document.getElementById('menuList');
+      list.innerHTML = '';
+      (state.menu || []).forEach(function (m, i) {
+        var box = document.createElement('div');
+        box.className = 'item-box';
+        box.innerHTML =
+          '<div class="item-bar"><strong>Menu #' + (i + 1) + '</strong>' +
+            '<div class="item-tools">' +
+              '<label class="toggle-row" style="margin-right:6px;"><input type="checkbox" ' + (m.visible !== false ? 'checked' : '') + ' data-mv="' + i + '"><span>Show</span></label>' +
+              '<button class="btn btn-soft btn-sm" type="button" data-mu="' + i + '">Up</button>' +
+              '<button class="btn btn-soft btn-sm" type="button" data-md="' + i + '">Down</button>' +
+              '<button class="btn btn-danger btn-sm" type="button" data-mx="' + i + '">Remove</button>' +
+            '</div></div>' +
+          '<div class="grid-3">' +
+            '<div class="field"><label>Label (EN)</label><input type="text" value="' + escA(m.label) + '" data-mf="label" data-i="' + i + '" /></div>' +
+            '<div class="field"><label>Label (Hindi)</label><input type="text" value="' + escA(m.labelHi || '') + '" data-mf="labelHi" data-i="' + i + '" /></div>' +
+            '<div class="field"><label>Target Link (#services, URL)</label><input type="text" value="' + escA(m.href) + '" data-mf="href" data-i="' + i + '" /></div>' +
+          '</div>';
+        list.appendChild(box);
+      });
+      list.querySelectorAll('[data-mf]').forEach(function (el) { el.addEventListener('input', function () { state.menu[+el.dataset.i][el.dataset.mf] = el.value; }); });
+      list.querySelectorAll('[data-mv]').forEach(function (el) { el.addEventListener('change', function () { state.menu[+el.dataset.mv].visible = el.checked; }); });
+      list.querySelectorAll('[data-mu]').forEach(function (el) { el.addEventListener('click', function () { moveItem(state.menu, +el.dataset.mu, -1, renderMenuList); }); });
+      list.querySelectorAll('[data-md]').forEach(function (el) { el.addEventListener('click', function () { moveItem(state.menu, +el.dataset.md, 1, renderMenuList); }); });
+      list.querySelectorAll('[data-mx]').forEach(function (el) { el.addEventListener('click', function () { state.menu.splice(+el.dataset.mx, 1); renderMenuList(); }); });
+    }
+
+    function renderSrvList() {
+      var list = document.getElementById('srvList');
+      document.getElementById('srvCount').textContent = state.services.length;
+      list.innerHTML = '';
+      state.services.forEach(function (s, i) {
+        var box = document.createElement('div');
+        box.className = 'item-box';
+        box.innerHTML =
+          '<div class="item-bar"><strong>' + escH(s.titleEn) + ' (' + escH(s.category) + ')</strong>' +
+            '<div class="item-tools">' +
+              '<button class="btn btn-soft btn-sm" type="button" data-su="' + i + '">Up</button>' +
+              '<button class="btn btn-soft btn-sm" type="button" data-sd="' + i + '">Down</button>' +
+              '<button class="btn btn-danger btn-sm" type="button" data-sx="' + i + '">Delete</button>' +
+            '</div></div>' +
+          '<div class="grid-4">' +
+            '<div class="field"><label>Category</label><select data-sf="category" data-i="' + i + '">' + ['Insurance', 'Loans', 'Investments'].map(function (c) { return '<option value="' + c + '"' + (s.category === c ? ' selected' : '') + '>' + c + '</option>'; }).join('') + '</select></div>' +
+            '<div class="field"><label>Title (EN)</label><input type="text" value="' + escA(s.titleEn) + '" data-sf="titleEn" data-i="' + i + '" /></div>' +
+            '<div class="field"><label>Title (Hindi)</label><input type="text" value="' + escA(s.titleHi) + '" data-sf="titleHi" data-i="' + i + '" /></div>' +
+            '<div class="field"><label>Rate / Offer Pill (e.g. From 8.5% p.a.)</label><input type="text" value="' + escA(s.rateTag || '') + '" data-sf="rateTag" data-i="' + i + '" /></div>' +
+          '</div>' +
+          '<div class="grid-2">' +
+            '<div class="field"><label>Badge (EN)</label><input type="text" value="' + escA(s.badgeEn) + '" data-sf="badgeEn" data-i="' + i + '" /></div>' +
+            '<div class="field"><label>Badge (Hindi)</label><input type="text" value="' + escA(s.badgeHi) + '" data-sf="badgeHi" data-i="' + i + '" /></div>' +
+            '<div class="field"><label>Description (EN)</label><textarea rows="2" data-sf="descEn" data-i="' + i + '">' + escH(s.descEn) + '</textarea></div>' +
+            '<div class="field"><label>Description (Hindi)</label><textarea rows="2" data-sf="descHi" data-i="' + i + '">' + escH(s.descHi) + '</textarea></div>' +
+            '<div class="field"><label>Highlights EN (comma se alag karein)</label><input type="text" value="' + escA((s.highlightsEn || []).join(', ')) + '" data-shlen="' + i + '" /></div>' +
+            '<div class="field"><label>Highlights Hindi (comma se alag karein)</label><input type="text" value="' + escA((s.highlightsHi || []).join(', ')) + '" data-shlhi="' + i + '" /></div>' +
+          '</div>' +
+          '<div class="img-slot">' +
+            '<div class="img-thumb">' + (s.image ? '<img src="' + escA(s.image) + '" alt="Service">' : 'No Pic') + '</div>' +
+            '<div class="img-controls">' +
+              '<input type="text" value="' + escA(s.image || '') + '" placeholder="Optional Service Image URL ya Upload karein" data-sf="image" data-i="' + i + '" />' +
+              '<div class="img-btn-row">' +
+                '<label class="btn btn-outline btn-sm">Upload Image<input type="file" accept="image/*" hidden data-sfile="' + i + '" /></label>' +
+                '<button class="btn btn-soft btn-sm" type="button" data-sclr="' + i + '">Clear</button>' +
+              '</div></div></div>';
+        list.appendChild(box);
+      });
+      list.querySelectorAll('[data-sf]').forEach(function (el) {
+        var ev = el.tagName === 'SELECT' ? 'change' : 'input';
+        el.addEventListener(ev, function () { state.services[+el.dataset.i][el.dataset.sf] = el.value; });
+      });
+      list.querySelectorAll('[data-shlen]').forEach(function (el) { el.addEventListener('input', function () { state.services[+el.dataset.shlen].highlightsEn = el.value.split(',').map(function (x) { return x.trim(); }).filter(Boolean); }); });
+      list.querySelectorAll('[data-shlhi]').forEach(function (el) { el.addEventListener('input', function () { state.services[+el.dataset.shlhi].highlightsHi = el.value.split(',').map(function (x) { return x.trim(); }).filter(Boolean); }); });
+      list.querySelectorAll('[data-sfile]').forEach(function (el) {
+        el.addEventListener('change', function () {
+          if (!el.files || !el.files[0]) return;
+          var idx = +el.dataset.sfile;
+          compressImg(el.files[0], 480, function (url) { state.services[idx].image = url; renderSrvList(); updateSize(); toast('Service photo uploaded!'); });
+        });
+      });
+      list.querySelectorAll('[data-sclr]').forEach(function (el) { el.addEventListener('click', function () { state.services[+el.dataset.sclr].image = ''; renderSrvList(); updateSize(); }); });
+      list.querySelectorAll('[data-su]').forEach(function (el) { el.addEventListener('click', function () { moveItem(state.services, +el.dataset.su, -1, renderSrvList); }); });
+      list.querySelectorAll('[data-sd]').forEach(function (el) { el.addEventListener('click', function () { moveItem(state.services, +el.dataset.sd, 1, renderSrvList); }); });
+      list.querySelectorAll('[data-sx]').forEach(function (el) { el.addEventListener('click', function () { if (confirm('Delete this service?')) { state.services.splice(+el.dataset.sx, 1); renderSrvList(); updateSize(); } }); });
+    }
+
+    function renderStepList() {
+      var list = document.getElementById('stepList');
+      list.innerHTML = '';
+      state.steps.forEach(function (st, i) {
+        var box = document.createElement('div');
+        box.className = 'item-box';
+        box.innerHTML =
+          '<div class="item-bar"><strong>Step ' + escH(st.num) + '</strong><button class="btn btn-danger btn-sm" type="button" data-stx="' + i + '">Delete</button></div>' +
+          '<div class="grid-3">' +
+            '<div class="field"><label>Step Number</label><input type="text" value="' + escA(st.num) + '" data-stf="num" data-i="' + i + '" /></div>' +
+            '<div class="field"><label>Title (EN)</label><input type="text" value="' + escA(st.titleEn) + '" data-stf="titleEn" data-i="' + i + '" /></div>' +
+            '<div class="field"><label>Title (Hindi)</label><input type="text" value="' + escA(st.titleHi) + '" data-stf="titleHi" data-i="' + i + '" /></div>' +
+          '</div>' +
+          '<div class="grid-2">' +
+            '<div class="field"><label>Description (EN)</label><input type="text" value="' + escA(st.descEn) + '" data-stf="descEn" data-i="' + i + '" /></div>' +
+            '<div class="field"><label>Description (Hindi)</label><input type="text" value="' + escA(st.descHi) + '" data-stf="descHi" data-i="' + i + '" /></div>' +
+          '</div>';
+        list.appendChild(box);
+      });
+      list.querySelectorAll('[data-stf]').forEach(function (el) { el.addEventListener('input', function () { state.steps[+el.dataset.i][el.dataset.stf] = el.value; }); });
+      list.querySelectorAll('[data-stx]').forEach(function (el) { el.addEventListener('click', function () { state.steps.splice(+el.dataset.stx, 1); renderStepList(); }); });
+    }
+
+    function renderDocList() {
+      var cat = document.getElementById('chkCatSelect').value;
+      if (!state.checklist[cat]) state.checklist[cat] = [];
+      var list = document.getElementById('docList');
+      list.innerHTML = '';
+      state.checklist[cat].forEach(function (d, i) {
+        var box = document.createElement('div');
+        box.className = 'item-box';
+        box.innerHTML =
+          '<div class="grid-2">' +
+            '<div class="field"><label>Document (EN)</label><input type="text" value="' + escA(d.en) + '" data-df="en" data-i="' + i + '" /></div>' +
+            '<div class="field"><label>Document (Hindi)</label><div style="display:flex;gap:6px;"><input type="text" value="' + escA(d.hi) + '" data-df="hi" data-i="' + i + '" /><button class="btn btn-danger btn-sm" type="button" data-dx="' + i + '">✕</button></div></div>' +
+          '</div>';
+        list.appendChild(box);
+      });
+      list.querySelectorAll('[data-df]').forEach(function (el) { el.addEventListener('input', function () { state.checklist[cat][+el.dataset.i][el.dataset.df] = el.value; }); });
+      list.querySelectorAll('[data-dx]').forEach(function (el) { el.addEventListener('click', function () { state.checklist[cat].splice(+el.dataset.dx, 1); renderDocList(); }); });
+    }
+
+    function renderFaqList() {
+      var list = document.getElementById('faqList');
+      list.innerHTML = '';
+      state.faqs.forEach(function (fq, i) {
+        var box = document.createElement('div');
+        box.className = 'item-box';
+        box.innerHTML =
+          '<div class="item-bar"><strong>FAQ #' + (i + 1) + '</strong><button class="btn btn-danger btn-sm" type="button" data-fqx="' + i + '">Delete</button></div>' +
+          '<div class="grid-2">' +
+            '<div class="field"><label>Question (EN)</label><input type="text" value="' + escA(fq.qEn) + '" data-fqf="qEn" data-i="' + i + '" /></div>' +
+            '<div class="field"><label>Question (Hindi)</label><input type="text" value="' + escA(fq.qHi) + '" data-fqf="qHi" data-i="' + i + '" /></div>' +
+            '<div class="field"><label>Answer (EN)</label><textarea rows="2" data-fqf="aEn" data-i="' + i + '">' + escH(fq.aEn) + '</textarea></div>' +
+            '<div class="field"><label>Answer (Hindi)</label><textarea rows="2" data-fqf="aHi" data-i="' + i + '">' + escH(fq.aHi) + '</textarea></div>' +
+          '</div>';
+        list.appendChild(box);
+      });
+      list.querySelectorAll('[data-fqf]').forEach(function (el) { el.addEventListener('input', function () { state.faqs[+el.dataset.i][el.dataset.fqf] = el.value; }); });
+      list.querySelectorAll('[data-fqx]').forEach(function (el) { el.addEventListener('click', function () { state.faqs.splice(+el.dataset.fqx, 1); renderFaqList(); }); });
+    }
+
+    function renderUnitList() {
+      var list = document.getElementById('unitList');
+      list.innerHTML = '';
+      state.units.forEach(function (u, i) {
+        var box = document.createElement('div');
+        box.className = 'item-box';
+        box.innerHTML =
+          '<div class="item-bar"><strong>' + escH(u.name) + '</strong>' +
+            '<div class="item-tools">' +
+              '<button class="btn btn-soft btn-sm" type="button" data-uu="' + i + '">Up</button>' +
+              '<button class="btn btn-soft btn-sm" type="button" data-ud="' + i + '">Down</button>' +
+              '<button class="btn btn-danger btn-sm" type="button" data-ux="' + i + '">Remove</button>' +
+            '</div></div>' +
+          '<div class="grid-3">' +
+            '<div class="field"><label>Venture Title</label><input type="text" value="' + escA(u.name) + '" data-uf="name" data-i="' + i + '" /></div>' +
+            '<div class="field"><label>Short Subtitle</label><input type="text" value="' + escA(u.subtitle || '') + '" placeholder="e.g. Web & Mobile Tech" data-uf="subtitle" data-i="' + i + '" /></div>' +
+            '<div class="field"><label>Website Link</label><input type="url" value="' + escA(u.link) + '" data-uf="link" data-i="' + i + '" /></div>' +
+          '</div>';
+        list.appendChild(box);
+      });
+      list.querySelectorAll('[data-uf]').forEach(function (el) { el.addEventListener('input', function () { state.units[+el.dataset.i][el.dataset.uf] = el.value; }); });
+      list.querySelectorAll('[data-uu]').forEach(function (el) { el.addEventListener('click', function () { moveItem(state.units, +el.dataset.uu, -1, renderUnitList); }); });
+      list.querySelectorAll('[data-ud]').forEach(function (el) { el.addEventListener('click', function () { moveItem(state.units, +el.dataset.ud, 1, renderUnitList); }); });
+      list.querySelectorAll('[data-ux]').forEach(function (el) { el.addEventListener('click', function () { state.units.splice(+el.dataset.ux, 1); renderUnitList(); }); });
+    }
+
+    /* Image Uploads */
+    document.getElementById('fileBrandLogo').addEventListener('change', function (e) {
+      if (!e.target.files || !e.target.files[0]) return;
+      compressImg(e.target.files[0], 300, function (url) {
+        document.getElementById('bLogo').value = url;
+        document.getElementById('prevLogoBox').innerHTML = '<img src="' + escA(url) + '" alt="Logo">';
+        readFields(); updateSize(); toast('Logo uploaded!');
+      });
+    });
+    document.getElementById('btnClearLogo').addEventListener('click', function () {
+      document.getElementById('bLogo').value = '';
+      document.getElementById('prevLogoBox').innerHTML = 'SVG';
+      readFields(); updateSize();
+    });
+    document.getElementById('fileClaimImg').addEventListener('change', function (e) {
+      if (!e.target.files || !e.target.files[0]) return;
+      compressImg(e.target.files[0], 560, function (url) {
+        document.getElementById('clImg').value = url;
+        document.getElementById('prevClaimImg').innerHTML = '<img src="' + escA(url) + '" alt="Claim">';
+        readFields(); updateSize(); toast('Claim banner image uploaded!');
+      });
+    });
+    document.getElementById('btnClearClaimImg').addEventListener('click', function () {
+      document.getElementById('clImg').value = '';
+      document.getElementById('prevClaimImg').innerHTML = 'None';
+      readFields(); updateSize();
+    });
+
+    /* Add Buttons */
+    document.getElementById('btnAddMenu').addEventListener('click', function () { state.menu.push({ label: 'New Link', labelHi: 'नया लिंक', href: '#services', visible: true }); renderMenuList(); });
+    document.getElementById('btnAddSrv').addEventListener('click', function () {
+      state.services.push({ id: 'srv' + Date.now(), category: 'Insurance', badgeEn: 'Insurance • New', badgeHi: 'बीमा • नया', titleEn: 'New Financial Plan', titleHi: 'नई वित्तीय योजना', descEn: 'Describe plan benefits here.', descHi: 'योजना के लाभ यहाँ लिखें।', highlightsEn: ['Zero Hidden Charges'], highlightsHi: ['कोई छिपा शुल्क नहीं'], rateTag: 'Best Plan', image: '' });
+      renderSrvList();
+    });
+    document.getElementById('btnAddStep').addEventListener('click', function () { state.steps.push({ num: '0' + (state.steps.length + 1), color: 'teal', titleEn: 'New Step', titleHi: 'नया चरण', descEn: 'Explain step.', descHi: 'विवरण लिखें।' }); renderStepList(); });
+    document.getElementById('chkCatSelect').addEventListener('change', renderDocList);
+    document.getElementById('btnAddDoc').addEventListener('click', function () {
+      var cat = document.getElementById('chkCatSelect').value;
+      if (!state.checklist[cat]) state.checklist[cat] = [];
+      state.checklist[cat].push({ en: 'New Required Document', hi: 'नया आवश्यक दस्तावेज़' });
+      renderDocList();
+    });
+    document.getElementById('btnAddFaq').addEventListener('click', function () { state.faqs.push({ qEn: 'New Question?', qHi: 'नया प्रश्न?', aEn: 'Clear answer here.', aHi: 'यहाँ उत्तर लिखें।' }); renderFaqList(); });
+    document.getElementById('btnAddUnit').addEventListener('click', function () { state.units.push({ name: 'NEW VENTURE', subtitle: 'AKS EMPIRE', icon: 'empire', link: 'https://aksempires.github.io/Aks/' }); renderUnitList(); });
+
+    /* Save / Export / Import */
+    function saveAll() {
+      readFields();
+      var kb = updateSize();
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+      catch (e) { toast('Storage full! Kuch images ko URL/folder path se lagayein.', true); return; }
+
+      if (isCloud && db) {
+        if (kb > 950) { toast('Size 950 KB limit cross ho gayi.', true); return; }
+        db.collection('siteContent').doc('artham').set(state)
+          .then(function () { toast('Cloud par Live Save ho gaya!'); })
+          .catch(function (err) { toast('Cloud error: ' + err.message, true); });
+      } else {
+        toast('Saved! Preview Website dekhein, ya Export JSON se publish karein.');
+      }
+    }
+
+    function exportJson() {
+      readFields();
+      var blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url; a.download = 'artham-data.json';
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+      toast('artham-data.json download ho gaya!');
+    }
+
+    document.getElementById('btnSaveAll').addEventListener('click', saveAll);
+    document.getElementById('btnExport').addEventListener('click', exportJson);
+    document.getElementById('btnQuickExport').addEventListener('click', exportJson);
+    document.getElementById('inputImport').addEventListener('change', function (e) {
+      var f = e.target.files && e.target.files[0];
+      if (!f) return;
+      var r = new FileReader();
+      r.onload = function (ev) {
+        try { state = mergeDefaults(JSON.parse(ev.target.result)); fillFields(); toast('Imported! Ab Save dabayein.'); }
+        catch (err) { toast('Invalid JSON file.', true); }
+      };
+      r.readAsText(f); e.target.value = '';
+    });
+    document.getElementById('btnReset').addEventListener('click', function () {
+      if (!confirm('Reset all ARTHAM data to defaults?')) return;
+      state = JSON.parse(JSON.stringify(DEFAULT_DATA)); fillFields(); saveAll();
+    });
+    document.getElementById('btnPin').addEventListener('click', function () {
+      var p = document.getElementById('newPin').value.trim();
+      if (p.length < 4) { toast('Min 4 digits passcode dalein.', true); return; }
+      localStorage.setItem(PIN_KEY, p); document.getElementById('newPin').value = '';
+      toast('Private passcode updated!');
+    });
+
+    document.querySelectorAll('.tab-btn').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        document.querySelectorAll('.tab-btn').forEach(function (b) { b.classList.remove('active'); });
+        document.querySelectorAll('.tab-panel').forEach(function (p) { p.classList.remove('active'); });
+        btn.classList.add('active');
+        document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+      });
+    });
+
+    function openDash(userEmail) {
+      document.getElementById('loginView').style.display = 'none';
+      document.getElementById('adminApp').classList.add('active');
+      document.getElementById('modeStatusText').textContent = isCloud
+        ? ('Firebase Cloud Live • ' + (userEmail || 'Authorized Admin'))
+        : 'Private Local + JSON Mode';
+      document.getElementById('modeInfoBanner').innerHTML = isCloud
+        ? '<strong>Cloud Live Mode Active:</strong> Har Save par ARTHAM website turant sabhi visitors ke liye update hogi. Backup ke liye <strong>Export JSON</strong> bhi download kar sakte hain.'
+        : '<strong>Private Local + JSON Mode:</strong> Save karke Preview Website check karein, aur sabhi visitors ke liye publish karne ke liye <strong>Export JSON</strong> (<code>artham-data.json</code>) repo me upload karein.';
+
+      var raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) { try { state = mergeDefaults(JSON.parse(raw)); } catch (e) {} }
+      fillFields();
+
+      if (isCloud && db) {
+        db.collection('siteContent').doc('artham').get().then(function (doc) {
+          if (doc.exists) { state = mergeDefaults(doc.data()); fillFields(); }
+        }).catch(function () {});
+      } else if (!raw && typeof fetch === 'function') {
+        fetch('artham-data.json?t=' + Date.now(), { cache: 'no-store' })
+          .then(function (r) { return r.ok ? r.json() : null; })
+          .then(function (j) { if (j) { state = mergeDefaults(j); fillFields(); } })
+          .catch(function () {});
+      }
+    }
+
+    document.getElementById('btnLogout').addEventListener('click', function () {
+      sessionStorage.removeItem(SESSION_KEY);
+      if (isCloud && auth) auth.signOut().then(function () { location.reload(); });
+      else location.reload();
+    });
+
+    var badge = document.getElementById('loginModeBadge');
+    var errEl = document.getElementById('loginError');
+
+    if (hasFirebase()) {
+      isCloud = true;
+      if (!firebase.apps.length) firebase.initializeApp(window.ARTHAM_FIREBASE_CONFIG);
+      db = firebase.firestore(); auth = firebase.auth();
+      badge.textContent = 'Firebase Cloud Auth • Verified Admin Lock'; badge.classList.add('cloud');
+      document.getElementById('cloudLoginBox').style.display = 'block';
+
+      auth.onAuthStateChanged(function (u) {
+        if (!u) return;
+        if (isAllowedAdmin(u.email)) {
+          errEl.textContent = '';
+          openDash(u.email);
+        } else {
+          errEl.textContent = 'Access denied for ' + (u.email || 'this account') + '. Only authorized AKS EMPIRE admin emails are permitted.';
+          auth.signOut().catch(function () {});
+        }
+      });
+
+      document.getElementById('btnGoogleLogin').addEventListener('click', function () {
+        errEl.textContent = '';
+        var provider = new firebase.auth.GoogleAuthProvider();
+        provider.setCustomParameters({ prompt: 'select_account' });
+        auth.signInWithPopup(provider).catch(function (er) {
+          if (er && (er.code === 'auth/popup-blocked' || er.code === 'auth/operation-not-supported-in-this-environment')) {
+            auth.signInWithRedirect(provider);
+          } else {
+            errEl.textContent = (er && er.message) || 'Google Sign-In failed.';
+          }
+        });
+      });
+
+      document.getElementById('cloudLoginForm').addEventListener('submit', function (e) {
+        e.preventDefault(); errEl.textContent = '';
+        var em = document.getElementById('cloudEmail').value.trim();
+        if (!isAllowedAdmin(em)) {
+          errEl.textContent = 'Unauthorized email. Use empiresaks@gmail.com or atulsingh.as4564@gmail.com.';
+          return;
+        }
+        auth.signInWithEmailAndPassword(em, document.getElementById('cloudPass').value)
+          .catch(function (er) { errEl.textContent = er.message || 'Authentication failed.'; });
+      });
+    } else {
+      isCloud = false;
+      badge.textContent = 'Private Owner Mode';
+      document.getElementById('localLoginForm').style.display = 'block';
+      if (sessionStorage.getItem(SESSION_KEY) === '1') { openDash(''); }
+      else {
+        document.getElementById('localLoginForm').addEventListener('submit', function (e) {
+          e.preventDefault(); errEl.textContent = '';
+          var saved = localStorage.getItem(PIN_KEY) || '4564';
+          if (document.getElementById('localPin').value.trim() === saved) {
+            sessionStorage.setItem(SESSION_KEY, '1'); openDash('');
+          } else { errEl.textContent = 'Incorrect passcode.'; }
+        });
+      }
+    }
+  })();
+  </script>
+</body>
+</html>
